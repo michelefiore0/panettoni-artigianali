@@ -34,3 +34,42 @@
 @media (prefers-reduced-motion: reduce) {
   .hero-glimmers { display: none; }
 }
+
+.brand-mark {
+  display: block;
+  width: 35px;
+  height: 33px;
+  border-radius: 48% 48% 24% 24%;
+  background: linear-gradient(#ac512c 58%, #793422 58%);
+  position: relative;
+  flex: none;
+}
+.brand-mark::after {
+  content: "";
+  position: absolute;
+  inset: 9px 10px 14px;
+  background: #fae1ab;
+  clip-path: polygon(46% 0, 57% 0, 57% 39%, 100% 39%, 100% 60%, 57% 60%, 57% 100%, 46% 100%, 46% 60%, 0 60%, 0 39%, 46% 39%);
+}
+.gallery { grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(16px,3vw,38px); }
+.gallery figure { margin: 0; }
+.gallery img, .scroll-art img { display:block; width:100%; height:auto; object-fit:cover; }
+.gallery img { aspect-ratio: 4 / 5; }
+.gallery figcaption { font: 28px 'DM Serif Display',Georgia,serif; margin-top: 14px; }
+.scroll-scene { background:#271912; color:#f8ead9; }
+.scroll-stage { display:grid; align-items:center; gap:4vw; padding: 8vw; grid-template-columns: .65fr 1fr; }
+.scroll-stage h2 { font-size:clamp(38px,6vw,92px); line-height:1; margin:0; }
+.scroll-art { position:relative; perspective:900px; }
+.scroll-art img { aspect-ratio:3 / 2; border-radius:12px; }
+.scroll-art canvas { position:absolute; inset:0; width:100%; height:100%; visibility:hidden; }
+.scroll-art.rendered canvas { visibility:visible; }
+.scroll-art.rendered img { opacity:0; }
+@media (max-width:700px) {
+  .gallery { grid-template-columns:1fr; }
+  .gallery img { aspect-ratio:4 / 3; }
+  .scroll-stage { grid-template-columns:1fr; align-content:center; gap:5vh; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .scroll-scene { min-height:175svh; }
+  .scroll-stage { position:sticky; top:0; min-height:100svh; }
+}

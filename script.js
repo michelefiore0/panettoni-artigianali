@@ -109,3 +109,71 @@ if (!motionPreference.matches && document.querySelector('#hero-magic')) {
     resize();
   }).catch(() => { /* Keep the site usable if WebGL is unavailable. */ });
 }
+
+// Scroll position directly controls the photo, including when scrolling back.
+const scrollScene = document.querySelector('.scroll-scene');
+if (scrollScene && !motionPreference.matches) {
+  const art = scrollScene.querySelector('.scroll-art');
+  const photo = art.querySelector('img');
+  const canvas = art.querySelector('canvas');
+  let drawThree;
+  let frame;
+  function updateScrollScene() {
+    frame = undefined;
+    if (motionPreference.matches) {
+      art.classList.remove('rendered');
+      photo.style.transform = '';
+      return;
+    }
+    const bounds = scrollScene.getBoundingClientRect();
+    if (bounds.bottom < 0 || bounds.top > innerHeight) return;
+    const progress = Math.max(0, Math.min(1, -bounds.top / Math.max(1, bounds.height - innerHeight)));
+    const turn = (progress - .5) * 55;
+    const lift = Math.sin(progress * Math.PI);
+    photo.style.transform = `rotateY(${turn}deg) rotateZ(${turn / 9}deg) scale(${.85 + lift * .13})`;
+    drawThree?.(turn, lift);
+  }
+  function scheduleScrollScene() {
+    frame ??= requestAnimationFrame(updateScrollScene);
+  }
+  addEventListener('scroll', scheduleScrollScene, { passive:true });
+  addEventListener('resize', scheduleScrollScene);
+  motionPreference.addEventListener('change', scheduleScrollScene);
+  const observer = new IntersectionObserver(async ([entry]) => {
+    if (!entry.isIntersecting) return;
+    observer.disconnect();
+    scheduleScrollScene();
+    try {
+      const THREE = await import('./vendor/three.module.js');
+      const renderer = new THREE.WebGLRenderer({ canvas, alpha:true, antialias:true });
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+      const texture = await new THREE.TextureLoader().loadAsync(photo.src);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(36, 1, .1, 50);
+      camera.position.z = 5;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3, 2), new THREE.MeshBasicMaterial({ map:texture }));
+      scene.add(mesh);
+      drawThree = (turn, lift) => {
+        const { clientWidth:width, clientHeight:height } = canvas;
+        if (!width || !height) return;
+        if (camera.aspect !== width / height || !art.classList.contains('rendered')) {
+          renderer.setSize(width, height, false);
+          camera.aspect = width / height;
+          camera.updateProjectionMatrix();
+        }
+        mesh.rotation.y = THREE.MathUtils.degToRad(turn);
+        mesh.rotation.z = THREE.MathUtils.degToRad(turn / 9);
+        mesh.position.z = lift * .55;
+        renderer.render(scene, camera);
+        art.classList.add('rendered');
+      };
+      canvas.addEventListener('webglcontextlost', () => {
+        drawThree = undefined;
+        art.classList.remove('rendered');
+      });
+      scheduleScrollScene();
+    } catch { /* The CSS perspective effect remains available. */ }
+  });
+  observer.observe(scrollScene);
+}

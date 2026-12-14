@@ -25,7 +25,7 @@ jobs:
       - name: Prepare site
         run: |
           mkdir -p dist
-          cp index.html style.css script.js panettone.webp robots.txt sitemap.xml dist/
+          cp index.html style.css script.js panettone.webp cioccolato.webp pistacchio.webp robots.txt sitemap.xml dist/
           cp -r vendor dist/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
