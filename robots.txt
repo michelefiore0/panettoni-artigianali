@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://michelefiore0.github.io/panettoni-artigianali/sitemap.xml
