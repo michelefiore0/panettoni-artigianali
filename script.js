@@ -43,11 +43,11 @@ if (!motionPreference.matches && document.querySelector('#hero-magic')) {
         uniform float time; uniform float pixelRatio; varying vec3 vColor; varying float vAlpha;
         void main() {
           vec3 p = position;
-          p.y += sin(time * 0.48 + seed * 2.0) * 0.16;
+          p.y += sin(time * 0.48 + seed * 2.0) * 0.45;
           p.x += cos(time * 0.32 + seed) * 0.1;
           vec4 mv = modelViewMatrix * vec4(p, 1.0);
           gl_Position = projectionMatrix * mv;
-          gl_PointSize = min(22.0, pointSize * pixelRatio * (14.0 / max(1.0, -mv.z)));
+          gl_PointSize = min(22.0, pointSize * pixelRatio * (39.0 / max(1.0, -mv.z)));
           vColor = color;
           vAlpha = 0.28 + 0.55 * (0.5 + 0.5 * sin(time * (1.1 + seed * .12) + seed * 5.0));
         }`,
@@ -56,7 +56,7 @@ if (!motionPreference.matches && document.querySelector('#hero-magic')) {
         void main() {
           float d = length(gl_PointCoord - vec2(.5));
           float glow = (1.0 - smoothstep(.02, .5, d));
-          gl_FragColor = vec4(vColor, glow * glow * vAlpha);
+          gl_FragColor = vec4(vColor, glow * vAlpha);
         }`
     });
     group.add(new THREE.Points(geometry, material));
@@ -65,7 +65,7 @@ if (!motionPreference.matches && document.querySelector('#hero-magic')) {
       const curve = new THREE.EllipseCurve(0, 0, 2.2 + i * .38, 1.05 + i * .19, 0, Math.PI * (1.25 + i * .18), false, i * .8);
       const points = curve.getPoints(130).map(p => new THREE.Vector3(p.x + 1.25, p.y, (i - 1) * .35));
       const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints(points),
-        new THREE.LineBasicMaterial({ color: 0xe7a964, transparent: true, opacity: .14 - i * .025, depthWrite: false, blending: THREE.AdditiveBlending }));
+        new THREE.LineBasicMaterial({ color: 0xe7a964, transparent: true, opacity: .32 - i * .05, depthWrite: false, blending: THREE.AdditiveBlending }));
       line.rotation.x = .55 + i * .2;
       line.rotation.z = -.25 + i * .2;
       group.add(line);
@@ -84,7 +84,7 @@ if (!motionPreference.matches && document.querySelector('#hero-magic')) {
       const delta = last ? Math.min((now - last) / 1000, .05) : 0;
       last = now; elapsed += delta;
       material.uniforms.time.value = elapsed;
-      group.rotation.y += ((targetX * .16 + elapsed * .025) - group.rotation.y) * .025;
+      group.rotation.y += ((targetX * .42 + elapsed * .24) - group.rotation.y) * .025;
       group.rotation.x += (targetY * .1 - group.rotation.x) * .025;
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
